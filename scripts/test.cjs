@@ -17,6 +17,11 @@ for(const engine of [chromium,webkit]){
  const context=await browser.newContext({viewport:{width:390,height:720},isMobile:true,hasTouch:true});const page=await context.newPage();
  page.on('pageerror',e=>report.errors.push(engine.name()+': '+e.message));page.on('request',r=>{if(!r.url().startsWith(base)&&!r.url().startsWith('blob:')&&!r.url().startsWith('file:'))report.externalRequests.push(r.url())});
  await page.goto(base);await ready(page);assert.equal(await page.evaluate(()=>state.index),12,'fresh users start at SELECT');
+ assert.match(await page.locator('#task').innerText(),/Your goal[\s\S]*Show these details[\s\S]*Put rows in this order/,'beginner task labels are plain language');
+ assert.match(await page.locator('#lessonTip').innerText(),/^Start here:/,'a first step is visible before a failed attempt');
+ assert.equal((await page.locator('#run').innerText()).trim(),'Check my answer','primary action uses learner-facing wording');
+ assert.equal((await page.locator('#coachPanel summary').innerText()).trim(),'Need a first step?','help is discoverable before writing');
+ report.ui.push({engine:engine.name(),check:'beginner task, first step and help are visible before an attempt'});
  const contracts=await page.evaluate(()=>[0,1,2,3].map(v=>exercises(v).slice(0,12).map(e=>[e[4],e[5],e[6],e[8]])));
  const hashes=contracts.map(c=>crypto.createHash('sha256').update(JSON.stringify(c)).digest('hex'));
  assert.deepEqual(hashes,JSON.parse(fs.readFileSync(path.join(__dirname,'original-regression.json'),'utf8')).contracts,'Original 12 SQL, columns, ordering and starters must remain unchanged');
