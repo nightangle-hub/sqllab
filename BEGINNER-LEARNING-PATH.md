@@ -19,7 +19,7 @@ The exercise sequence, stable IDs, SQL grading, saved progress, and one-exercise
 
 ## Verification
 
-The build, JavaScript syntax checks, curriculum embedding, sort wording checks, and SQLite parsing of the five opening starter and answer queries passed locally. Playwright browsers could not be downloaded in this workspace (the browser host returned HTTP 403), so the Chromium/WebKit suites have not yet been rerun against these changes. A GitHub Actions workflow runs the existing full and responsive suites on this branch and pull requests to main.
+The build, JavaScript syntax checks, curriculum embedding, sort wording checks, and SQLite parsing of the five opening starter and answer queries passed locally. Playwright browsers could not be downloaded in this workspace (the browser host returned HTTP 403), so the Chromium/WebKit suites have not yet been rerun against these changes. A GitHub Actions workflow is configured to run the existing full and responsive suites on this branch and pull requests to main. No run has been reported yet.
 
 The current automated suites measure technical behavior, not whether a learner can explain a question. A beginner comprehension check on the first five exercises is still needed.
 
