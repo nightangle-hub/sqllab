@@ -492,6 +492,7 @@ function explainSort(sort){
   const order=date?(direction.toLowerCase()==='ascending'?'oldest to newest':'newest to oldest'):word?(direction.toLowerCase()==='ascending'?'A to Z':'Z to A'):(direction.toLowerCase()==='ascending'?'smallest to largest':'largest to smallest');
   return field+' ('+order+')';
  });
+}
 
 // Local, bounded coaching rules. SQLite's execution and result comparison remain authoritative.
 state.attempts=record(saved.attempts);
