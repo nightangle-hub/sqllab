@@ -66,120 +66,120 @@
     {
       "id": 12,
       "stage": "01 · Read rows",
-      "title": "Read the account register",
-      "find": "List every account ID and customer name.",
+      "title": "Show account IDs and names",
+      "find": "Show the ID and customer name for every account.",
       "columns": [
         "account_id",
         "customer_name"
       ],
       "sort": "account_id ascending",
       "sql": "SELECT account_id, customer_name FROM accounts ORDER BY account_id;",
-      "tip": "SELECT chooses columns; FROM names their table. One account is one row.",
+      "tip": "SELECT chooses what details to show. FROM chooses the table. Each account is one row.",
       "hints": [
-        "Which table owns customer_name?",
-        "Select two fields from accounts.",
-        "Sort the account identifier from low to high."
+        "The accounts sample has one row for each account.",
+        "The sample already shows account_id and customer_name. Your first query is in the editor.",
+        "Add ORDER BY account_id to put the smallest ID first."
       ],
       "wrong": "SELECT account_id, region AS customer_name FROM accounts ORDER BY account_id;",
       "terms": [
         "SELECT",
         "FROM"
       ],
-      "starter": "SELECT *\nFROM accounts;"
+      "starter": "SELECT account_id, customer_name\nFROM accounts;"
     },
     {
       "id": 13,
       "stage": "01 · Read rows",
-      "title": "Return payment amounts",
-      "find": "List every payment ID and amount, including all statuses.",
+      "title": "Show payment IDs and amounts",
+      "find": "Show the ID and amount for every payment. Include every payment status.",
       "columns": [
         "txn_id",
         "amount"
       ],
       "sort": "txn_id ascending",
       "sql": "SELECT txn_id, amount FROM transactions ORDER BY txn_id;",
-      "tip": "Projection means choosing fields without changing the rows.",
+      "tip": "Use the transactions table for payment details. You do not need to filter by status.",
       "hints": [
-        "Read transactions rather than accounts.",
-        "Return only the two requested fields.",
-        "ORDER BY controls the result sequence."
+        "Payment IDs and amounts are in the transactions sample.",
+        "Show txn_id and amount. Keep every payment, no matter its status.",
+        "Put the payments in ID order, from smallest to largest."
       ],
       "wrong": "SELECT txn_id, -amount AS amount FROM transactions ORDER BY txn_id;",
       "terms": [
         "SELECT",
         "Column"
       ],
-      "starter": "SELECT *\nFROM transactions;"
+      "starter": "SELECT txn_id, amount\nFROM transactions;"
     },
     {
       "id": 14,
       "stage": "02 · Filter and sort",
-      "title": "Filter the active register",
-      "find": "List accounts whose account_status is active.",
+      "title": "Show active accounts",
+      "find": "Show the ID and customer name for accounts marked active.",
       "columns": [
         "account_id",
         "customer_name"
       ],
       "sort": "account_id ascending",
       "sql": "SELECT account_id, customer_name FROM accounts WHERE account_status='active' ORDER BY account_id;",
-      "tip": "WHERE keeps only rows satisfying a condition. Text values use single quotes.",
+      "tip": "Keep only account rows whose status says active. Text words in SQL use single quotes.",
       "hints": [
-        "Inspect account_status values in Data.",
-        "Compare account_status with the requested text.",
-        "Put WHERE before ORDER BY."
+        "Look at account_status in the account sample.",
+        "Keep a row when account_status says active.",
+        "Write the word active in single quotes."
       ],
       "wrong": "SELECT account_id, customer_name FROM accounts WHERE account_status<>'active' ORDER BY account_id;",
       "terms": [
         "WHERE",
         "Literal"
       ],
-      "starter": "SELECT *\nFROM accounts;"
+      "starter": "SELECT account_id, customer_name\nFROM accounts;"
     },
     {
       "id": 15,
       "stage": "02 · Filter and sort",
-      "title": "Include a threshold",
-      "find": "List transactions worth at least 1000 AUD, regardless of status.",
+      "title": "Show payments of $1,000 or more",
+      "find": "Show the ID and amount for payments worth $1,000 or more. Include payments worth exactly $1,000.",
       "columns": [
         "txn_id",
         "amount"
       ],
       "sort": "txn_id ascending",
       "sql": "SELECT txn_id, amount FROM transactions WHERE amount>=1000 ORDER BY txn_id;",
-      "tip": "At least includes equality. Amounts here are whole AUD.",
+      "tip": "At least $1,000 includes a payment worth exactly $1,000.",
       "hints": [
-        "Decide whether exactly 1000 belongs.",
-        "Filter the numeric amount field.",
-        "Use a comparison that includes the boundary."
+        "Keep payments with an amount of 1000 or more.",
+        "The amount field is a number, so do not put 1000 in quotes.",
+        "Use >= to include exactly 1000."
       ],
       "wrong": "SELECT txn_id, amount FROM transactions WHERE amount>1000 ORDER BY txn_id;",
       "terms": [
         "WHERE"
       ],
-      "starter": "SELECT *\nFROM transactions;"
+      "starter": "SELECT txn_id, amount\nFROM transactions;"
     },
     {
       "id": 16,
       "stage": "02 · Filter and sort",
-      "title": "Combine alternatives",
-      "find": "List payments whose status is failed or pending.",
+      "title": "Show failed or pending payments",
+      "find": "Show the payment ID and status for payments marked failed or pending. Either status can match.",
       "columns": [
         "txn_id",
         "status"
       ],
       "sort": "txn_id ascending",
       "sql": "SELECT txn_id, status FROM transactions WHERE status IN ('failed','pending') ORDER BY txn_id;",
-      "tip": "IN tests membership in a list. OR can express the same logic.",
+      "tip": "A payment can be failed or pending. It cannot need to match both statuses at once.",
       "hints": [
-        "Keep either of two statuses.",
-        "IN takes a parenthesized list of quoted text.",
-        "Do not require one row to have both statuses."
+        "Keep a payment if its status is failed OR pending.",
+        "Use the status field and check it against the two words.",
+        "IN can check a value against both words: failed and pending."
       ],
       "wrong": "SELECT txn_id, status FROM transactions WHERE status='failed' ORDER BY txn_id;",
       "terms": [
         "WHERE"
       ],
-      "starter": "SELECT *\nFROM transactions;"
+      "starter": "SELECT txn_id, status\nFROM transactions;"
     },
     {
       "id": 17,
