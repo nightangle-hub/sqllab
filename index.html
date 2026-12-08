@@ -37,9 +37,9 @@ textarea{font-size:16px;line-height:1.5;height:112px;min-height:112px;padding:va
 <div class="workgrid"><section aria-label="Exercise"><div id="task" class="challenge"></div><p id="lessonTip" class="notice"></p>
 <details id="dataPanel"><summary id="dataSummary">Data</summary><div id="sampleData"></div><button id="moreData" class="quiet" aria-expanded="false" aria-controls="dataExtras">Expand data</button><div id="dataExtras" hidden><label for="dataChoice">Table</label><select id="dataChoice"></select><div id="schemaFields" class="schema" tabindex="0" role="region" aria-label="Column names and types"></div><p id="relationship" class="notice"></p><p id="dataNote" class="notice"></p><label for="inspectQuery">Inspect with SQL · ungraded</label><textarea id="inspectQuery" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-describedby="inspectionNote"></textarea><button id="inspect">Inspect data</button><p id="inspectionNote" class="notice">Explores records without checking or completing the challenge.</p><p id="inspectionStatus" role="status" aria-live="polite"></p><div id="inspectionResults"></div><button id="backToEditor" class="quiet">Return to your SQL ↓</button></div></details>
 </section><section class="workspace" aria-label="Write SQL"><label for="query">Your SQL</label>
-<textarea id="query" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-describedby="editorNote status"></textarea><button id="run" class="primary" disabled>Starting SQLite…</button><div id="status" class="status" role="status" aria-live="polite"></div><p id="editorNote" class="notice">Draft saves here · ⌘ / Ctrl + Enter runs</p>
+<textarea id="query" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-describedby="editorNote status"></textarea><button id="run" class="primary" disabled>Getting ready…</button><div id="status" class="status" role="status" aria-live="polite"></div><p id="editorNote" class="notice">Make one change, then tap Check my answer.</p>
 <section id="review" aria-label="Query review" hidden><h2 id="resultsTitle">Your result</h2><button id="resultToggle" class="quiet" aria-controls="results" aria-expanded="false" hidden>View your result</button><div id="results"></div><p id="takeaway"></p><button id="next" hidden>Next exercise →</button></section>
-<details id="coachPanel"><summary>Need help? SQL Coach</summary><div id="coachBody"><p id="coachText"></p><div id="coachActions"><button id="hint">Another hint</button><button id="explain">Why?</button><button id="solution">Show me · marks assisted</button></div><div id="coachContent"></div><div id="termChips" class="term-chips" aria-label="Relevant SQL terms"></div><p id="termDefinition" role="status"></p><p class="notice">Worked solution unlocks after an unsuccessful attempt and two hint stages. Revealing it marks this exercise assisted.</p><p id="coachNote">Offline coaching uses SQL rules, execution results and your recent attempts. It is not conversational AI.</p><button id="coachClose" class="quiet">Close Coach · return to SQL</button></div></details>
+<details id="coachPanel"><summary>Need a first step?</summary><div id="coachBody"><p id="coachText"></p><div id="coachActions"><button id="hint">Show the next hint</button><button id="explain">Explain this</button><button id="solution">Show a worked answer</button></div><div id="coachContent"></div><div id="termChips" class="term-chips" aria-label="Relevant SQL terms"></div><p id="termDefinition" role="status"></p><p class="notice">The worked answer unlocks after an unsuccessful attempt and two hints. Viewing it marks this exercise as assisted.</p><p id="coachNote">Help works offline and uses SQL rules, query results and recent attempts.</p><button id="coachClose" class="quiet">Close help · return to SQL</button></div></details>
 </section></div>
 <div hidden><details id="expected"><summary>Internal expected result target</summary><div id="expectedTable"></div></details></div>
 <details id="options"><summary>Exercises &amp; saved progress</summary><label for="challenge">Choose an exercise</label><select id="challenge"></select><p id="variant" class="notice"></p><div class="row"><button id="prev">Previous exercise</button><button id="newCase">New dataset</button><button id="reset">Restore starter</button></div><p id="storageNote"></p><button id="clearProgress">Clear saved progress…</button><details><summary>SQLite licence</summary><pre id="license">MIT license
@@ -403,8 +403,8 @@ function grade(actual,expected,ordered){if(actual.columns.length!==expected.colu
 function explain(message){let m;if(/no such column: (.+)/i.test(message)){m='SQLite cannot find the column '+RegExp.$1+'. Check its spelling in Schema & tables. With a join, use the table alias, such as t.account_id.';}else if(/no such table: (.+)/i.test(message)){m='SQLite cannot find the table '+RegExp.$1+'. Use accounts, transactions, or logs; a CTE name exists only inside its query.';}else if(/ambiguous column name: (.+)/i.test(message)){m='More than one table has a column named '+RegExp.$1+'. Say which one you mean, such as a.account_id or t.account_id.';}else if(/aggregate|window function/i.test(message)){m='This calculation is in the wrong part of the query. Filter grouped totals with HAVING. To filter a window result, calculate it in a CTE and filter in the outer query.';}else if(/no such function/i.test(message)){m='SQLite does not recognize that function. Check its spelling. Use SQLite functions such as COALESCE, SUM, COUNT, and ROW_NUMBER.';}else if(/incomplete input/i.test(message)){m='The query stops before the thought is complete. Check for an unfinished WHERE, an open quote, or a missing closing parenthesis.';}else if(/syntax error/i.test(message)){m='SQLite cannot read the query near the indicated word or symbol. Check commas between selected columns, single quotes around text, and clause order: SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY.';}else if(/readonly|read-only/i.test(message)){m='This practice database accepts reading only. Use SELECT or WITH to inspect data.';}else{m='The query could not run. Check the detail below, then compare your table and column names with Schema & tables.';}return m+'\n\nSQLite detail: '+message;}
 const workerURL=URL.createObjectURL(new Blob([$('sqlite-source').textContent,'\n',$('engine').textContent],{type:'application/javascript'}));
 function runtimeFailure(message){lastEvidence=null;activeAdvice=null;setStatus(message,'bad');}
-function cancel(){request++;if(worker){worker.terminate();worker=null;}clearTimeout(timer);busy=false;$('run').disabled=!ready;$('run').textContent=ready?'Run query':'Starting SQLite…';}
-function run(sql,preview=false){if(busy)return;busy=true;const id=++request,start=performance.now();worker=new Worker(workerURL);$('run').disabled=true;$('run').textContent='Running…';if(!preview){$('results').replaceChildren();$('expected').open=false;lastExpected=null;setStatus('Checking your query…');}
+function cancel(){request++;if(worker){worker.terminate();worker=null;}clearTimeout(timer);busy=false;$('run').disabled=!ready;$('run').textContent=ready?'Check my answer':'Getting ready…';}
+function run(sql,preview=false){if(busy)return;busy=true;const id=++request,start=performance.now();worker=new Worker(workerURL);$('run').disabled=true;$('run').textContent='Checking…';if(!preview){$('results').replaceChildren();$('expected').open=false;lastExpected=null;setStatus('Checking your query…');}
  timer=setTimeout(()=>{cancel();runtimeFailure('This query took more than 5 seconds and was stopped. Check for a missing JOIN condition or an endless recursive CTE. You can edit it and run again.');},5000);
  worker.onerror=e=>{cancel();runtimeFailure('The SQL engine could not start. Reopen the HTML file in a current browser that allows local scripts and workers. Detail: '+e.message);};
  worker.onmessage=e=>{if(e.data.id!==id||id!==request)return;const {error,result,expected,checks=[]}=e.data;observeExecution({sql,error,result,expected,checks,inspection:!!preview});cancel();if(error){setStatus(explain(error),'bad');return;}if(preview){table($('inspectionResults'),result);setStatus('Inspection only · '+result.values.length+' rows. This explores the data; it does not grade or complete the exercise.');return;}lastExpected=expected;table($('results'),result);let feedback=grade(result,expected,current()[6]);if(!feedback){const failed=checks.find(c=>c.error||grade(c.result,c.expected,current()[6]));if(failed)feedback='Your result matches the practice data, but fails an additional dataset. Avoid hardcoded IDs and values; check same-day transactions, ties, and accounts without activity.\n'+(failed.error?explain(failed.error):grade(failed.result,failed.expected,current()[6]));}if(feedback)setStatus(feedback,'bad');else{state.done[state.index]=true;save();progress();setStatus('✓ Correct · '+result.values.length+' rows'+(state.assisted[draftKey()]?' · Assisted':''),'good');}};
@@ -466,7 +466,7 @@ function sampleRows(name){const d=dataCache[name],col=name==='transactions'?'sta
 function sqlParts(sql){const literals=[];const clean=sql.replace(/'(?:''|[^'])*'|"(?:""|[^"])*"|`[^`]*`|\[[^\]]*\]|--[^\n]*|\/\*[\s\S]*?\*\//g,t=>{if(t.startsWith('--')||t.startsWith('/*'))return ' ';if(t[0]==="'"||t[0]==='"'){literals.push(t.slice(1,-1).replace(/''/g,"'"));return ' __value'+(literals.length-1)+'__ ';}return t.slice(1,-1);});return {clean,literals};}
 
 function taskInstructions(){
- const e=lesson(state.index);if(e)return [['Find',e.find],['Show',e.columns.map(c=>'`'+c+'`').join(', ')],['Sort',e.sort+'.']];
+ const e=lesson(state.index);if(e)return [['Your goal',e.find],['Show these details',e.columns.map(c=>'`'+c+'`').join(', ')],['Put rows in this order',explainSort(e.sort)]];
  const factor=1+state.variant%4;
  const instructions=[
   ['Failed transactions.',null,'`txn_id`, `amount`, `status`','`txn_id` — lowest to highest.'],
@@ -483,14 +483,21 @@ function taskInstructions(){
   ['The latest transaction for each account, including every status.','Rank transactions within each account by `txn_date` — newest first. For equal dates, use `txn_id` — highest first. Keep only the first transaction. Exclude accounts with no transactions.','`account_id`, `txn_id`, `amount`, `status`','`account_id` — lowest to highest.']
  ];
  const [find,rules,show,sort]=instructions[state.index];
- return [['Find',find],...(rules?[['Rules',rules]]:[]),['Show',show],['Sort',sort]];
+ return [['Your goal',find],...(rules?[['Also do this',rules]]:[]),['Show these details',show],['Put rows in this order',sort]];
 }
+function explainSort(sort){
+ if(/^any order\.?$/i.test(sort.trim()))return 'Any order is fine.';
+ return sort.replace(/\b([a-z_][\w.]*)\s+(ascending|descending)\b/gi,(_,field,direction)=>{
+  const date=/_date$/i.test(field),word=/name|region|status|channel|event/i.test(field);
+  const order=date?(direction.toLowerCase()==='ascending'?'oldest to newest':'newest to oldest'):word?(direction.toLowerCase()==='ascending'?'A to Z':'Z to A'):(direction.toLowerCase()==='ascending'?'smallest to largest':'largest to smallest');
+  return field+' ('+order+')';
+ });
 
 // Local, bounded coaching rules. SQLite's execution and result comparison remain authoritative.
 state.attempts=record(saved.attempts);
 let lastEvidence=null,activeAdvice=null,guidanceLevel=0;
 const guidance={
- draft:['Run this draft to see whether its records match the exercise.','Use Data to inspect a small sample before checking your answer.','Compare your selected fields with Show, then run the query.'],
+ draft:['Start with one detail the task asks you to show. Find it in the sample rows.','Use the sample data to check which table contains that detail.','Compare the details in your answer with the task, then check it.'],
  quotes:[
   'Your filter targets status. How will SQL know that the words after = are text rather than column names?',
   'Text values need a matching pair of single quotes. Try marking your text value, then run again.',
@@ -645,12 +652,12 @@ function task(){const el=$('task');el.replaceChildren();for(const [label,content
 }}
 function chooseCase(i){stash();state.index=i;render();$('options').open=false;$('title').focus({preventScroll:true});scrollTo(0,0);}
 function render(){cancel();hintCount=0;lastExpected=null;lastEvidence=null;activeAdvice=null;guidanceLevel=0;runContext='answer';expandedData=false;selectedTable=relevantTables()[0];
- $('caseNum').textContent='Exercise '+String(position()+1).padStart(2,'0')+' / '+TOTAL+' · '+current()[0];$('title').textContent=current()[1];task();$('lessonTip').textContent=lesson(state.index)?.tip||teachingNotes[state.index].split(/(?<=\.) /).slice(0,2).join(' ');$('prev').disabled=position()===0;
+ $('caseNum').textContent='Exercise '+String(position()+1).padStart(2,'0')+' / '+TOTAL+' · '+current()[0];$('title').textContent=current()[1];task();$('lessonTip').textContent='Start here: '+(lesson(state.index)?.hints[0]||current()[7]?.[0]||teachingNotes[state.index].split(/(?<=\.) /).slice(0,2).join(' '));$('prev').disabled=position()===0;
  $('query').value=typeof state.drafts[draftKey()]==='string'?state.drafts[draftKey()]:current()[8];
  $('results').replaceChildren();$('expected').open=false;$('expectedTable').replaceChildren();$('coachPanel').open=false;$('coachContent').replaceChildren();$('termDefinition').textContent='';$('inspectionResults').replaceChildren();$('inspectionStatus').textContent='';
  $('prev').disabled=position()===0;$('variant').textContent='Dataset '+(state.variant+1)+' · separate drafts for each dataset.';
  $('dataPanel').open=true;$('dataChoice').replaceChildren();for(const name of [...new Set([...relevantTables(),...Object.keys(schema)])]){const o=node('option',name);o.value=name;$('dataChoice').append(o);}$('dataChoice').value=selectedTable;
- $('inspectQuery').value='SELECT * FROM '+selectedTable+' LIMIT 5;';$('editorNote').textContent='Draft saves here · ⌘ / Ctrl + Enter runs';
+ $('inspectQuery').value='SELECT * FROM '+selectedTable+' LIMIT 5;';$('editorNote').textContent='Start with the draft below. Make one change, then tap Check my answer.';
  setStatus('');showCoachMessage();updateTerms();stage('explore');progress();save();drawData();if(!dataCache||dataVariant!==state.variant)loadData();
 }
 function previewRows(){const d=dataCache[selectedTable];if(selectedTable==='transactions'&&state.index===0){const ix=d.columns.indexOf('status'),failed=d.values.find(r=>r[ix]==='failed'),other=d.values.find(r=>r[ix]!=='failed');return [failed,other,...d.values.filter(r=>r!==failed&&r!==other)].filter(Boolean);}const sample=sampleRows(selectedTable);return [...sample,...d.values.filter(r=>!sample.includes(r))];}
@@ -693,7 +700,7 @@ $('clearProgress').onclick=()=>{if(confirm('Clear saved drafts, attempts, comple
 addEventListener('pagehide',stash);
 render();
 const warmup=new Worker(workerURL),bootTimer=setTimeout(()=>{warmup.terminate();setStatus('SQLite did not start within 10 seconds. Reload the file.','bad');},10000);
-warmup.onmessage=e=>{clearTimeout(bootTimer);warmup.terminate();if(e.data.error){setStatus(explain(e.data.error),'bad');return;}ready=true;$('run').disabled=false;$('run').textContent='Run query';};
+warmup.onmessage=e=>{clearTimeout(bootTimer);warmup.terminate();if(e.data.error){setStatus(explain(e.data.error),'bad');return;}ready=true;$('run').disabled=false;$('run').textContent='Check my answer';};
 warmup.onerror=e=>{clearTimeout(bootTimer);warmup.terminate();setStatus('The browser could not start SQLite. Reopen the HTML in a browser that allows local scripts and workers. '+e.message,'bad');};warmup.postMessage({id:0,sql:'SELECT 1;',variant:0});
 
 </script>
